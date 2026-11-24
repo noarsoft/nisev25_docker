@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>NISE: Numerical to Image transformation for forecasting using YOLO. Download code, datasets, and weights.
+    Research by Piyavach K. and Waranya M., proposed in IEA/AIE 2025.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="NISE: Numerical to Image transformation for forecasting using YOLO. Source code is available on GitHub. Trained weights and datasets are available on Google Drive. Research by Piyavach K. and Waranya M., proposed in IEA/AIE 2025.">
+  <meta name="keywords"
+    content="NISE, YOLO, numerical to image, forecasting, machine learning, deep learning, dataset, code, download, IEA/AIE 2025, Piyavach K., Waranya M., UCI, wine, iris, student performance, breast cancer, MobileNet, Teachable Machine">
+  <meta name="author" content="Piyavach K., Waranya M.">
+
+  <meta property="og:title" content="NISE: Numerical to Image Forecasting with YOLO - Download Links">
+  <meta property="og:description"
+    content="View NISE source code on GitHub and download trained weights and datasets from Google Drive. Research on transforming numerical data to images for forecasting using YOLO.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.i-somet.org/iea-aie2025/">
+  <meta property="og:image" content="https://z259232-bh13ri.ps03.zwhhosting.com/teachable_machine.jpg">
+  <meta property="og:image:secure_url" content="https://z259232-bh13ri.ps03.zwhhosting.com/teachable_machine.jpg">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NISE: Numerical to Image Forecasting with YOLO">
+  <meta name="twitter:description"
+    content="View NISE source code on GitHub and download trained weights and datasets from Google Drive. Research on transforming numerical data to images for forecasting using YOLO.">
+  <meta name="twitter:image" content="https://z259232-bh13ri.ps03.zwhhosting.com/teachable_machine.jpg">
+
+  <style>
+    /* ───────── fonts (self-hosted in assetsx/fonts) ───────── */
+    @font-face { font-family: Prompt; font-weight: 500; font-display: swap; src: url(assetsx/fonts/prompt-thai-500-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Prompt; font-weight: 500; font-display: swap; src: url(assetsx/fonts/prompt-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+    @font-face { font-family: Prompt; font-weight: 600; font-display: swap; src: url(assetsx/fonts/prompt-thai-600-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Prompt; font-weight: 600; font-display: swap; src: url(assetsx/fonts/prompt-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+    @font-face { font-family: Prompt; font-weight: 700; font-display: swap; src: url(assetsx/fonts/prompt-thai-700-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Prompt; font-weight: 700; font-display: swap; src: url(assetsx/fonts/prompt-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+    @font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-thai-400-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+    @font-face { font-family: Plex; font-weight: 500; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-thai-500-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Plex; font-weight: 500; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+    @font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-thai-600-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC }
+    @font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(assetsx/fonts/ibm-plex-sans-thai-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-21FF }
+
+    /* ───────── tokens ───────── */
+    :root {
+      --paper: #fcfbf8;
+      --navy: #14213d;
+      --navy-2: #1c2c4f;
+      --navy-ink: #0c1528;
+      --orange: #ff6b3d;
+      --peach: #fff1ea;
+      --muted-d: #a9b3c7;
+      --muted-l: #5b6478;
+      --line: #ece8e1;
+      --green: #1f9d63;
+      --teal: #2e86ab;
+      --expo: cubic-bezier(.16, 1, .3, 1);
+      --spring: cubic-bezier(.34, 1.32, .5, 1);
+      --shadow: 0 18px 40px rgba(20, 33, 61, .08), 0 3px 8px rgba(20, 33, 61, .06);
+      --shadow-lg: 0 30px 70px rgba(20, 33, 61, .18), 0 8px 18px rgba(20, 33, 61, .1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px }
+
+    body {
+      font-family: Plex, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--navy);
+      line-height: 1.65;
+      font-size: 17px;
+      -webkit-font-smoothing: antialiased
+    }
+
+    ::selection { background: var(--orange); color: var(--paper) }
+    img { display: block; max-width: 100% }
+    a { color: inherit }
+    h1, h2, h3, h4, .disp { font-family: Prompt, sans-serif; font-weight: 600; line-height: 1.22; letter-spacing: -.01em }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .88em; background: rgba(20, 33, 61, .07); padding: .12em .42em; border-radius: 6px }
+    .dark code { background: rgba(255, 255, 255, .12) }
+    .wrap { width: min(1120px, 100% - 48px); margin-inline: auto }
+    .muted { color: var(--muted-l) }
+    .dark .muted { color: var(--muted-d) }
+
+    /* ───────── nav ───────── */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(20, 33, 61, .88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, .08)
+    }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--paper); text-decoration: none; font: 700 21px Prompt, sans-serif }
+    .brand i { width: 14px; height: 14px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(255, 107, 61, .22) }
+    .tabs { display: flex; gap: 4px; padding: 4px; background: rgba(255, 255, 255, .08); border-radius: 999px }
+    .tab {
+      border: 0; cursor: pointer; background: transparent; color: var(--muted-d);
+      font: 500 14.5px Plex, sans-serif; padding: 9px 18px; border-radius: 999px;
+      transition: background .25s, color .25s
+    }
+    .tab:hover { color: var(--paper) }
+    .tab.on { background: var(--paper); color: var(--navy); font-weight: 600 }
+    .tab small { opacity: .65; font-weight: 400 }
+
+    /* ───────── sections / hero ───────── */
+    .pane { display: none }
+    .pane.on { display: block }
+    .dark { background: var(--navy); color: var(--paper) }
+    .hero { position: relative; overflow: hidden; padding: 88px 0 96px }
+    .hero::before {
+      content: ""; position: absolute; width: 640px; height: 640px; right: -180px; top: -260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 107, 61, .32), transparent 68%)
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 520px; height: 520px; left: -220px; bottom: -300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(46, 134, 171, .28), transparent 70%)
+    }
+    .hero .wrap { position: relative; z-index: 1 }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 600 13px Prompt, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); margin-bottom: 20px }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--orange); border-radius: 2px }
+    .hero h1 { font-size: clamp(30px, 4.6vw, 54px); max-width: 920px }
+    .hero h1 em { font-style: normal; color: var(--orange) }
+    .hero .lead { margin-top: 22px; font-size: 19px; max-width: 760px; color: var(--muted-d) }
+    .hero .lead a { color: var(--paper); text-decoration-color: var(--orange); text-underline-offset: 3px }
+    .hero .meta { margin-top: 12px; color: var(--muted-d); font-size: 15px }
+    .hero .meta a { color: var(--paper) }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px; text-decoration: none; cursor: pointer;
+      font: 600 15.5px Prompt, sans-serif; padding: 13px 24px; border-radius: 999px; border: 2px solid transparent;
+      transition: transform .3s var(--spring), box-shadow .3s, background .2s, color .2s
+    }
+    .btn:hover { transform: translateY(-2px) }
+    .btn.solid { background: var(--orange); color: #fff; box-shadow: 0 10px 24px rgba(255, 107, 61, .35) }
+    .btn.solid:hover { box-shadow: 0 14px 30px rgba(255, 107, 61, .45) }
+    .btn.ghost { border-color: rgba(255, 255, 255, .35); color: var(--paper) }
+    .btn.ghost:hover { background: rgba(255, 255, 255, .1) }
+    .btn.line { border-color: var(--navy); color: var(--navy) }
+    .btn.line:hover { background: var(--navy); color: var(--paper) }
+    .btn.sm { padding: 9px 18px; font-size: 14px }
+
+    .badge { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px; padding: 8px 16px; border-radius: 999px; background: rgba(31, 157, 99, .16); color: #7fe0b0; font: 600 14px Prompt, sans-serif }
+    .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3fd68c; box-shadow: 0 0 0 4px rgba(63, 214, 140, .2) }
+
+    section.block { padding: 84px 0 }
+    section.block.alt { background: #f5f2ec }
+    section.block.dark { background: var(--navy) }
+    .sec-head { margin-bottom: 36px; max-width: 760px }
+    .sec-head h2 { font-size: clamp(26px, 3.4vw, 38px) }
+    .sec-head p { margin-top: 12px; color: var(--muted-l) }
+    .dark .sec-head p { color: var(--muted-d) }
+
+    /* ───────── cards ───────── */
+    .grid { display: grid; gap: 20px }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 32px;
+      box-shadow: var(--shadow); transition: transform .35s var(--expo), box-shadow .35s
+    }
+    .card.lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg) }
+    .dark .card { background: var(--navy-2); border-color: rgba(255, 255, 255, .08); box-shadow: none }
+    .card h3 { font-size: 21px; margin-bottom: 10px }
+    .card p { color: var(--muted-l) }
+    .dark .card p { color: var(--muted-d) }
+    .card .btn { margin-top: 20px }
+    .ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; font-size: 28px; background: var(--peach); margin-bottom: 18px }
+    .card.hl { background: var(--peach); border-color: #ffd9c9 }
+    .card.pub { border-color: #bfe6d3; background: linear-gradient(180deg, #f1fbf6, #fff 60%) }
+    .tag { display: inline-block; font: 600 12.5px Prompt, sans-serif; padding: 5px 12px; border-radius: 999px; background: var(--peach); color: #c4471a; margin-bottom: 14px }
+
+    .stack > * + * { margin-top: 16px }
+    .row-item { display: flex; gap: 18px; align-items: flex-start }
+    .row-item > div:last-child { min-width: 0 }
+    .num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--orange); color: #fff; font: 600 17px Prompt, sans-serif }
+
+    /* ───────── code ───────── */
+    .code { position: relative; margin: 14px 0 6px }
+    .code pre {
+      background: var(--navy-ink); color: #e8ecf5; padding: 20px 22px; border-radius: 18px; overflow-x: auto;
+      font: 14.5px/1.65 ui-monospace, "Cascadia Code", Consolas, monospace
+    }
+    .code pre code, .tree code { background: none; padding: 0; font: inherit; border-radius: 0 }
+    .code.light pre { background: #fff; color: var(--navy); border: 1px solid var(--line) }
+    .copy {
+      position: absolute; top: 10px; right: 10px; border: 0; cursor: pointer; font: 500 12.5px Plex, sans-serif;
+      padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #cbd3e3; transition: background .2s
+    }
+    .copy:hover { background: rgba(255, 255, 255, .22) }
+    .copy.ok { background: var(--green); color: #fff }
+    .code.light .copy { background: rgba(20, 33, 61, .08); color: var(--navy) }
+    h4.step { font-size: 18px; margin-top: 30px }
+
+    .note { display: flex; gap: 14px; padding: 18px 22px; border-radius: 20px; margin: 22px 0; font-size: 16px }
+    .note.info { background: #e8f3f9; color: #1d5b78 }
+    .note.warn { background: #fff4d9; color: #7a5a00 }
+    .note.gray { background: #eeece6; color: var(--navy) }
+    .note b:first-child { white-space: nowrap }
+
+    /* ───────── lists / table ───────── */
+    ul.clean { list-style: none }
+    ul.clean li { position: relative; padding-left: 26px; margin: 8px 0 }
+    ul.clean li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 8px; height: 8px; border-radius: 50%; background: var(--orange) }
+    .libs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px }
+    .libs span { padding: 5px 12px; border-radius: 999px; background: #f0ede6; font-size: 14px }
+    .libs span.f { background: var(--navy); color: var(--paper); font-family: Prompt, sans-serif; font-weight: 500 }
+    .table-wrap { overflow-x: auto; border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff }
+    table { width: 100%; border-collapse: collapse }
+    th { background: var(--navy); color: var(--paper); font: 600 15px Prompt, sans-serif; text-align: left; padding: 14px 20px }
+    td { padding: 13px 20px; border-top: 1px solid var(--line) }
+    tbody tr:nth-child(even) td { background: #faf8f4 }
+
+    .video { position: relative; width: 100%; max-width: 860px; aspect-ratio: 16 / 9; margin-top: 44px; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .45) }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 }
+
+    details.refs { background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 6px 28px }
+    details.refs summary { cursor: pointer; list-style: none; font: 600 19px Prompt, sans-serif; padding: 20px 0; display: flex; justify-content: space-between; align-items: center }
+    details.refs summary::-webkit-details-marker { display: none }
+    details.refs summary::after { content: "+"; font-size: 28px; color: var(--orange); transition: transform .3s }
+    details.refs[open] summary::after { transform: rotate(45deg) }
+    details.refs ol { padding: 0 0 22px 22px; color: var(--muted-l); font-size: 15.5px }
+    details.refs li { margin: 10px 0 }
+    .shot { margin-top: 18px; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--shadow) }
+
+    .tree { white-space: pre; font: 14.5px/1.55 ui-monospace, Consolas, monospace }
+    footer { padding: 36px 0 44px; text-align: center; color: var(--muted-d); font-size: 14.5px; background: var(--navy) }
+    footer a { color: var(--paper) }
+    .upd { text-align: right; color: var(--muted-l); font-size: 14px; margin-top: 28px }
+
+    /* ───────── reveal on scroll ───────── */
+    .rv { opacity: 0; transform: translateY(32px); transition: transform .9s var(--expo), opacity .7s ease; transition-delay: var(--d, 0ms) }
+    .rv.in { opacity: 1; transform: none }
+    @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none } html { scroll-behavior: auto } }
+
+    @media (max-width: 720px) {
+      body { font-size: 16px }
+      .nav .wrap { height: auto; padding: 12px 0; flex-direction: column; gap: 10px }
+      .hero { padding: 56px 0 64px }
+      section.block { padding: 56px 0 }
+      .card { padding: 24px; border-radius: 22px }
+      .tab small { display: none }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="brand" href="#" data-go="v25"><i></i>NISE Project</a>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="v1">NISEv1 <small>(2025)</small></button>
+        <button class="tab" role="tab" data-tab="v2">NISEv2 <small>(2026)</small></button>
+        <button class="tab on" role="tab" data-tab="v25">NISE 2.5 <small>(Docker)</small></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ NISE 2.5 (current milestone) ═══════════════ -->
+  <main class="pane on" id="v25">
+    <header class="hero dark">
+      <div class="wrap">
+        <div class="eyebrow rv">Current milestone · 2.5</div>
+        <h1 class="rv" style="--d:80ms">Reproducible <em>numerical-to-image</em> pipeline with Docker and YOLOv8</h1>
+        <p class="lead rv" style="--d:160ms">
+          NISE 2.5 turns tabular CSV data into strip images, builds k-fold datasets in a container, trains YOLOv8 for every
+          dataset, mode and fold, and evaluates the models on held-out test data. Every step is a small, scriptable command.
+        </p>
+        <div class="actions rv" style="--d:240ms">
+          <a class="btn solid" href="https://github.com/noarsoft/nisev25_docker" target="_blank" rel="noopener noreferrer">Open GitHub repository</a>
+          <a class="btn ghost" href="#v25-start" data-jump>Quick start</a>
+          <a class="btn ghost" href="https://github.com/noarsoft/nisev25_docker#readme" target="_blank" rel="noopener noreferrer">Read the manual</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <h2>What is in 2.5</h2>
+          <p>The NISEv2 paper pipeline, rebuilt so that any machine gets the same images and the same split.</p>
+        </div>
+        <div class="grid g3">
+          <div class="card lift rv"><div class="ico">🐳</div><h3>Docker generation</h3><p>Split and image generation run in one image with pinned libraries. The same split and seed give byte-identical images on Windows and Ubuntu.</p></div>
+          <div class="card lift rv" style="--d:80ms"><div class="ico">🧩</div><h3>12 datasets, 4 variants</h3><p>iris, wine, breast cancer, automobile, ionosphere and 7 amphibians sets, each as grey / colour strips (algo 1 / 2) with or without PCA.</p></div>
+          <div class="card lift rv" style="--d:160ms"><div class="ico">🚂</div><h3>Resumable training</h3><p>One command trains every group and fold, skips what is done, records time and metrics, and runs for days under PM2.</p></div>
+          <div class="card lift rv"><div class="ico">📊</div><h3>Test evaluation</h3><p>Accuracy, balanced accuracy, macro-F1 and a confusion matrix over all folds, measured on the test set rather than on validation.</p></div>
+          <div class="card lift rv" style="--d:80ms"><div class="ico">⚡</div><h3>Prediction service</h3><p>Predict from a CSV or an image, or keep the model loaded and drop files into an inbox folder to get JSON results in ~50 ms.</p></div>
+          <div class="card lift rv" style="--d:160ms"><div class="ico">🔎</div><h3>Traceable images</h3><p>An <code>index.csv</code> maps every box in a packed image back to its CSV row, with optional preview images that draw the boxes and row ids.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="v25-start">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <h2>Quick start</h2>
+          <p>Docker is needed for generation. Training needs Python with <code>ultralytics</code>; long runs use PM2. The full manual is the project README.</p>
+        </div>
+
+        <div class="stack">
+          <div class="card rv"><div class="row-item"><div class="num">1</div><div style="flex:1">
+            <h3>Generate the datasets</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>cd ultralytics
+python run_gen.py all              # init data + build image + split + gen
+python run_gen.py gen --preview    # gen again with preview images</code></pre></div>
+            <p>Results are written to the Docker volume <code>stripout</code>. Existing splits are never overwritten.</p>
+          </div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">2</div><div style="flex:1">
+            <h3>Move the training sets out of Docker</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python transfer.py export --what sets --algos 1,2 --k_list 8 --move</code></pre></div>
+            <p><code>--move</code> deletes the copy from the volume only after the file count and size are verified.</p>
+          </div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">3</div><div style="flex:1">
+            <h3>Train</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python train_v2.py --datasets iris,wine --modes nopca --algos 1,2 --k_list 8
+python train_v2.py --status                 # table: mAP, time, start / stop / interval
+
+# long runs
+pm2 start ecosystem.config.js --only strip-train
+python train_v2_pm2.py --session-status</code></pre></div>
+          </div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">4</div><div style="flex:1">
+            <h3>Evaluate on the test set</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python transfer.py export --what folder --path "*/split"
+python evaluate_v2.py --group iris_nopca_algo1_k8
+python evaluate_v2.py                       # every trained group</code></pre></div>
+            <p>Results: <code>predictions/eval_&lt;group&gt;.json</code> and <code>predictions/eval_summary.csv</code>.</p>
+          </div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">5</div><div style="flex:1">
+            <h3>Predict</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code># once: CSV row to image to prediction
+python predict_v2.py --group iris_nopca_algo1_k8 --fold 0 --input test_input.csv
+
+# long running: drop files into watch/inbox/, read watch/outbox/*.result.json
+python predict_watch_v2.py --group iris_nopca_algo1_k8 --fold 0</code></pre></div>
+          </div></div></div>
+        </div>
+
+        <div class="note warn rv"><b>Heads up</b><span>The <code>pca</code> mode cannot predict from raw CSV columns because the PCA parameters are not stored. Training mAP is measured on validation and is optimistic: use the evaluate output as the real result.</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Project layout</h2></div>
+        <div class="table-wrap rv">
+          <table>
+            <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>run_gen.py</code>, <code>gen_folds.py</code></td><td>Split into folds, build strip images and packed canvases (Docker)</td></tr>
+              <tr><td><code>transfer.py</code>, <code>clear.py</code></td><td>Export / import the volume, move sets to another machine, clear data</td></tr>
+              <tr><td><code>train_v2.py</code>, <code>train_config.json</code></td><td>Train every group and fold, manifest, resume / redo</td></tr>
+              <tr><td><code>train_v2_pm2.py</code>, <code>ecosystem.config.js</code></td><td>Long runs under PM2 with session tracking</td></tr>
+              <tr><td><code>evaluate_v2.py</code></td><td>Test-set accuracy, balanced accuracy, macro-F1, confusion matrix</td></tr>
+              <tr><td><code>predict_v2.py</code>, <code>predict_watch_v2.py</code></td><td>One-shot and long-running prediction</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="upd">Last updated: November 24, 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ NISEv1 (2025) ═══════════════ -->
+  <main class="pane" id="v1">
+    <header class="hero dark">
+      <div class="wrap">
+        <div class="eyebrow rv">IEA/AIE 2025</div>
+        <h1 class="rv" style="--d:80ms">Extending YOLO for Feature-Based Classification via <em>Numerical-to-Image</em> Transformation</h1>
+        <p class="lead rv" style="--d:160ms">
+          <strong>NISE:</strong> A novel approach by <a href="mailto:piyavach.k@camt.info">Piyavach K., piyavach.k@camt.info</a>
+          and <a href="mailto:earthmahanan@gmail.com">Waranya M., earthmahanan@gmail.com</a>
+        </p>
+        <p class="meta rv" style="--d:200ms">Proposed in <a href="https://www.i-somet.org/iea-aie2025/" target="_blank" rel="noopener">IEA/AIE 2025</a> · Last updated: August 7, 2025</p>
+        <div class="actions rv" style="--d:260ms">
+          <a class="btn solid" href="https://link.springer.com/chapter/10.1007/978-981-96-8889-0_40" target="_blank" rel="noopener noreferrer">Read the paper</a>
+          <a class="btn ghost" href="https://github.com/noarsoft/yolov5_strip" target="_blank" rel="noopener noreferrer">Source code</a>
+          <a class="btn ghost" href="https://drive.google.com/drive/folders/1oE_P17nQUwuVlinQfUSzm9dftsE3Z5tE?usp=sharing" target="_blank" rel="noopener noreferrer">Weights &amp; datasets</a>
+        </div>
+        <div class="video rv" style="--d:320ms">
+          <iframe src="https://www.youtube.com/embed/zmwJagc-FJ0?si=Izueb2SWbgWAEn9G" title="YouTube video player" loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </div>
+    </header>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Object and goal</h2></div>
+        <div class="grid g2">
+          <div class="card rv">
+            <p>This is our first work utilizing a transformation method that converts numerical data into images. In this research, we focused on exploring the feasibility and forecasting efficiency of NISE using YOLO. The results are presented in our published paper. Performance speed was not a primary consideration in this initial version, as our main goal was to demonstrate the concept. The processing speed depends largely on the YOLO model used, as noted in our discussion. We are currently working on improvements for future versions to enhance efficiency.</p>
+          </div>
+          <div class="card rv" style="--d:100ms">
+            <p>In the specific case of a more efficient and faster prediction implementation that we have not reported in this paper, after you run <code>strip_pre.py</code> you can go to our implementation on Google, which uses fewer epochs and is faster only for all types of numeric forecasting. In the case of text or other features that are not the first one, we will develop it in the future.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Project Resources</h2></div>
+        <div class="grid g2">
+          <div class="card lift rv"><div class="ico">💻</div><h3>Source Code</h3><p>The project source code is hosted on GitHub.</p>
+            <a class="btn line" href="https://github.com/noarsoft/yolov5_strip" target="_blank" rel="noopener noreferrer">Open GitHub Repository</a></div>
+          <div class="card lift rv" style="--d:100ms"><div class="ico">📦</div><h3>Weights and Dataset</h3><p>Download trained weights, datasets, and related files from Google Drive.</p>
+            <a class="btn line" href="https://drive.google.com/drive/folders/1oE_P17nQUwuVlinQfUSzm9dftsE3Z5tE?usp=sharing" target="_blank" rel="noopener noreferrer">Open Google Drive</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Download Links</h2></div>
+        <div class="stack">
+          <div class="card rv">
+            <span class="tag">Paper available</span>
+            <p><a href="https://link.springer.com/chapter/10.1007/978-981-96-8889-0_40" target="_blank" rel="noopener"><strong>Read our published paper on Springer</strong></a></p>
+            <p><small>If you find this work helpful, please consider citing our paper.</small></p>
+          </div>
+
+          <div class="card rv">
+            <span class="tag">Source code</span>
+            <p>The source code is now available on GitHub. The project was developed and tested on Windows, but with small modifications, it should also be possible to run it on Linux.</p>
+            <p style="margin-top:12px"><strong style="color:var(--navy)">How to Run:</strong> Start by running <code>strip_pre.py</code>. The code contains step-by-step comments (steps 0 to 3) explaining how to create the NISE.</p>
+            <p style="margin-top:12px"><strong style="color:var(--navy)">Note:</strong> The requirements file (python setup package &gt; requirements.txt) is not yet prepared. However, all libraries used are standard and can be installed via <code>pip</code>. <span style="color:#c4471a">We apologize for any inconvenience.</span></p>
+            <p style="margin-top:18px"><strong style="color:var(--navy)">Required libraries</strong> (we use 2 files to generate the NISE image: <code>strip_pre.py</code> and <code>lib.py</code>)</p>
+            <div class="libs"><span class="f">strip_pre.py</span><span>os</span><span>json</span></div>
+            <div class="libs"><span class="f">lib.py</span><span>statistics</span><span>cv2 (pip install opencv-python)</span><span>numpy</span><span>PIL (Pillow)</span><span>sklearn (decomposition, preprocessing, metrics)</span><span>shutil</span><span>pathlib</span><span>glob</span><span>collections.Counter</span><span>math</span><span>pandas</span><span>matplotlib</span></div>
+            <p><small><strong>strip_pre.py</strong> will generate 5 k-fold image sets in the folders for 3 algorithms: <code>output_k_fold</code>, <code>output_k_fold2</code>, <code>output_k_fold3</code> which produce ready to use for training, validating and testing for YOLOv5 format.</small></p>
+            <a class="btn line sm" href="https://github.com/noarsoft/yolov5_strip" target="_blank" rel="noopener noreferrer">View Source Code on GitHub</a>
+          </div>
+
+          <div class="card rv">
+            <span class="tag">Weights</span>
+            <p>The trained weights, image k-folds, datasets, and related experimental files for every dataset and the 3 algorithms following the paper are available in this Google Drive folder.</p>
+            <a class="btn line sm" href="https://drive.google.com/drive/folders/1oE_P17nQUwuVlinQfUSzm9dftsE3Z5tE?usp=sharing" target="_blank" rel="noopener noreferrer">Download Weights and Training Files</a>
+          </div>
+
+          <div class="card rv">
+            <span class="tag">Datasets</span>
+            <p>The datasets are from UCI, including wine, iris, student performance, and breast cancer, as cited in our paper.</p>
+            <a class="btn line sm" href="https://drive.google.com/drive/folders/1oE_P17nQUwuVlinQfUSzm9dftsE3Z5tE?usp=sharing" target="_blank" rel="noopener noreferrer">Download Dataset from Google Drive</a>
+          </div>
+
+          <div class="card hl rv">
+            <span class="tag">Future work</span>
+            <ul class="clean">
+              <li>We plan to use MobileNet as our base model for improved efficiency and performance.</li>
+              <li>We are currently testing NISE on <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">Google Teachable Machine</a> using the MobileNet architecture which we think in our case it be better performace. It is also look possible and also can be useable in actual work.</li>
+            </ul>
+            <img class="shot" src="https://piyavach.com/teachable_machine.jpg" alt="Teachable Machine Example" loading="lazy">
+          </div>
+
+          <details class="refs rv">
+            <summary>References</summary>
+            <ol>
+              <li>Africa, A.D., Velasco, J.: Development of a urine strip analyzer using artificial neural network using an android phone. ARPN Journal of Engineering and Applied Sciences 12, 1706–1713 (03 2017)</li>
+              <li>Bochkovskiy, A., Wang, C.Y., Liao, H.Y.M.: Yolov4: Optimal speed and accuracy of object detection. ArXiv abs/2004.10934 (2020), https://api.semanticscholar.org/CorpusID:216080778</li>
+              <li>Cortes, C., Vapnik, V.: Support-vector networks. Machine learning 20(3), 273–297 (1995)</li>
+              <li>Cortez, Paulo Cerdeira A. Almeida F., M.T., J., R.: Wine Quality. UCI Machine Learning Repository (2009)</li>
+              <li>Cover, T., Hart, P.: Nearest neighbor pattern classification. IEEE Transactions on Information Theory 13(1), 21–27 (1967)</li>
+              <li>El Ghmary, M., Ouassine, Y., Ouacha, A.: License Plate Character Recognition System Using YOLOv5, pp. 588–594 (03 2023)</li>
+              <li>Fisher, R.A.: Iris. UCI Machine Learning Repository (1936)</li>
+              <li>Jocher, G.: Ultralytics yolov5 (2020), https://github.com/ultralytics/yolov5</li>
+              <li>Kim, S.C., Cho, Y.S.: Predictive system implementation to improve the accuracy of urine self-diagnosis with smartphones: Application of a confusion matrix-based learning model through rgb semiquantitative analysis. Sensors 22, 5445 (07 2022)</li>
+              <li>Mishra, S., Sarkar, U., Taraphder, S., Datta, S., Swain, D., Saikhom, R., Panda, S., Laishram, M.: Principal component analysis. International Journal of Livestock Research p. 1 (01 2017)</li>
+              <li>Ng, W.K., Choi, S., Ravishankar, C.: Lossless and lossy data compression (06 1998)</li>
+              <li>Pei, C.: Research on the influencing factors of student performance. Theoretical and Natural Science 51, 26–33 (09 2024). https://doi.org/10.54254/2753-8818/51/2024CH0131</li>
+              <li>Ragab, M., Jadid Abdulkadir, S., Muneer, A., Alqushaibi, A., Sumiea, E., Qureshi, R., Al-Selwi, S., Alhussian, H.: A comprehensive systematic review of yolo for medical object detection (2018 to 2023). IEEE Access PP, 1–1 (01 2024)</li>
+              <li>Rajpurkar, P., Hannun, A.Y., Haghpanahi, M., Bourn, C., Ng, A.Y.: Cardiologist-level arrhythmia detection with convolutional neural networks (2017), https://arxiv.org/abs/1707.01836</li>
+              <li>Raza, A., Shaikh, M., Siddiqui, O., Ali, A., Khan, A.: Enhancing agricultural pest management with yolo v5: A detection and classification approach. UMT Artificial Intelligence Review 3 (12 2023)</li>
+              <li>Redmon, J., Divvala, S., Girshick, R., Farhadi, A.: You only look once: Unified, real-time object detection. In: 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). pp. 779–788 (2016)</li>
+              <li>Redmon, J., Farhadi, A.: Yolov3: An incremental improvement. ArXiv abs/1804.02767 (2018), https://api.semanticscholar.org/CorpusID:4714433</li>
+              <li>Wolberg, William, M.O.S.N., Street, W.: Breast Cancer Wisconsin (Diagnostic). UCI Machine Learning Repository (1993), DOI: https://doi.org/10.24432/C5DW2B</li>
+              <li>Wu, X., Kumar, V., Quinlan, J.R., Ghosh, J., Yang, Q., Motoda, H., McLachlan, G.J., Ng, A., Liu, B., Philip, S.Y., et al.: Top 10 algorithms in data mining. Knowledge and information systems 14(1), 1–37 (2008)</li>
+              <li>Zhang, Y., Guo, Z., Wu, J., Tian, Y., Tang, H., Guo, X.: Real-time vehicle detection based on improved yolo v5. Sustainability 14, 12274 (09 2022)</li>
+            </ol>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ NISEv2 (2026) ═══════════════ -->
+  <main class="pane" id="v2">
+    <header class="hero dark">
+      <div class="wrap">
+        <div class="badge rv">Published in 2026</div>
+        <h1 class="rv" style="--d:80ms">NISEv2: Efficient <em>Numerical-to-Image</em> Learning via Multi-Object YOLOv8 Training</h1>
+        <p class="lead rv" style="--d:160ms">A more efficient Numerical-to-Image learning pipeline for feature-based classification using YOLO. Published in the AIAI / EANN–EAAAI 2026 Conference Proceedings by Springer.</p>
+        <p class="meta rv" style="--d:200ms">The paper is available online through SpringerLink. The NISEv2 source code and requirements.txt are available on Google Drive.</p>
+        <div class="actions rv" style="--d:260ms">
+          <a class="btn solid" href="https://link.springer.com/chapter/10.1007/978-3-032-30801-6_20" target="_blank" rel="noopener noreferrer">Read the NISEv2 Paper on Springer</a>
+          <a class="btn ghost" href="https://drive.google.com/drive/folders/13nlA1DH_X0kTBQnZez1Nm_C1mwFDiqnY?usp=sharing" target="_blank" rel="noopener noreferrer">Download NISEv2 Source Code</a>
+          <a class="btn ghost" href="https://drive.google.com/file/d/1StWXJL9MBjNyHSLzbwTN16h0CV7qTjeG/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Download requirements.txt</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>What is new in NISEv2?</h2></div>
+        <div class="grid g3">
+          <div class="card lift rv"><div class="ico">⚡</div><h3>Faster Workflow</h3><p>Automated preprocessing, k-fold generation, and multi-dataset training through a single runner script.</p></div>
+          <div class="card lift rv" style="--d:80ms"><div class="ico">📈</div><h3>Larger Datasets</h3><p>Designed to support more datasets and larger-scale experiments than NISEv1.</p></div>
+          <div class="card lift rv" style="--d:160ms"><div class="ico">🧪</div><h3>Reproducible Experiments</h3><p>Standardized project folders, backups, generated outputs, and repeatable Windows installation steps.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <h2>Windows Installation</h2>
+          <p>The following setup was tested with Python 3.10, PyTorch 2.7.1, CUDA 12.8, and an NVIDIA RTX 5050 Laptop GPU.</p>
+        </div>
+        <div class="note info rv"><b>Important</b><span>CUDA 12.8 is required for newer NVIDIA Blackwell GPUs such as the RTX 5050 Laptop GPU. Older CUDA 11.8 builds do not support compute capability <code>sm_120</code>.</span></div>
+
+        <div class="stack">
+          <div class="card rv"><div class="row-item"><div class="num">1</div><div style="flex:1"><h3>Create and activate a virtual environment</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>cd C:\yolo8_strip
+py -3.10 -m venv venv
+venv\Scripts\activate</code></pre></div></div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">2</div><div style="flex:1"><h3>Upgrade the Python packaging tools</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python -m pip install --upgrade pip setuptools wheel
+python -m pip --version</code></pre></div></div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">3</div><div style="flex:1"><h3>Install typing extensions</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python -m pip install typing-extensions==4.12.2</code></pre></div></div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">4</div><div style="flex:1"><h3>Install PyTorch with CUDA 12.8</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python -m pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128</code></pre></div></div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">5</div><div style="flex:1"><h3>Verify GPU support</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python -c "import torch; print('Torch:', torch.__version__); print('CUDA:', torch.version.cuda); print('Available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"</code></pre></div>
+            <p>A successful installation should report PyTorch <code>2.7.1+cu128</code>, CUDA <code>12.8</code>, GPU availability as <code>True</code>, and the detected NVIDIA GPU name.</p></div></div></div>
+
+          <div class="card rv"><div class="row-item"><div class="num">6</div><div style="flex:1"><h3>Install the remaining libraries</h3>
+            <div class="code"><button class="copy">Copy</button><pre><code>python -m pip install -r requirements.txt</code></pre></div></div></div></div>
+        </div>
+
+        <div class="note gray rv"><span>The NISEv2 <code>requirements.txt</code> should not include the old CUDA 11.8 PyTorch entries, the local editable path from another computer, or the legacy Git-based <code>pycocotools</code> entry unless it is actually required.</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Expected Project Structure</h2></div>
+        <div class="code light rv"><pre class="tree">C:\yolo8_strip\ultralytics
+│
+├─ run_all_datasets.py
+├─ strip_pre2.py
+├─ run_plain_all.py
+│
+├─ wine.csv
+├─ iris.csv
+├─ breast-cancer-wisconsin1.csv
+├─ Student_performance_data.csv
+├─ adult.csv
+│
+└─ backup
+   ├─ wine
+   │  ├─ output_kfold_data.json
+   │  └─ output_strip_label_map.txt
+   ├─ iris
+   ├─ adult
+   └─ ...</pre></div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <div class="sec-head rv">
+          <h2>Run NISEv2 on Windows</h2>
+          <p>Activate the virtual environment and enter the Ultralytics project folder:</p>
+        </div>
+        <div class="code rv"><button class="copy">Copy</button><pre><code>cd C:\yolo8_strip
+venv\Scripts\activate
+cd C:\yolo8_strip\ultralytics</code></pre></div>
+
+        <h4 class="step rv">Example: run the Iris dataset</h4>
+        <div class="code rv"><button class="copy">Copy</button><pre><code>python run_all_datasets.py --datasets iris --epochs 1000 --batch 2 --device 0 --clean_each_project --exist_ok</code></pre></div>
+
+        <h4 class="step rv">Quick GPU and pipeline test</h4>
+        <div class="code rv"><button class="copy">Copy</button><pre><code>python run_all_datasets.py --datasets iris --epochs 1 --batch 2 --device 0 --clean_each_project --exist_ok</code></pre></div>
+
+        <h4 class="step rv">Run multiple datasets</h4>
+        <div class="code rv"><button class="copy">Copy</button><pre><code>python run_all_datasets.py --datasets wine,iris,breast_cancer,student,adult --epochs 1000 --batch 2 --device 0 --clean_each_project --exist_ok</code></pre></div>
+
+        <div class="note warn rv"><span>Using <code>--clean_each_project</code> removes the current root-level generated k-fold and label-map files so that they are regenerated for the selected dataset.</span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head rv"><h2>Supported Dataset Names</h2></div>
+        <div class="table-wrap rv">
+          <table>
+            <thead><tr><th>Dataset argument</th><th>Expected CSV filename</th></tr></thead>
+            <tbody>
+              <tr><td><code>wine</code></td><td><code>wine.csv</code></td></tr>
+              <tr><td><code>iris</code></td><td><code>iris.csv</code></td></tr>
+              <tr><td><code>breast_cancer</code></td><td><code>breast-cancer-wisconsin1.csv</code></td></tr>
+              <tr><td><code>student</code></td><td><code>Student_performance_data.csv</code></td></tr>
+              <tr><td><code>adult</code></td><td><code>adult.csv</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="upd">Last updated: July 18, 2026</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">NISE · Piyavach K., Waranya M. · <a href="https://github.com/noarsoft/nisev25_docker" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.tab');
+      var panes = document.querySelectorAll('.pane');
+      var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: .12 }) : null;
+
+      function observe(pane) {
+        pane.querySelectorAll('.rv:not(.in)').forEach(function (el) { io ? io.observe(el) : el.classList.add('in'); });
+      }
+
+      function show(id, push) {
+        if (!document.getElementById(id)) id = 'v25';
+        panes.forEach(function (p) { p.classList.toggle('on', p.id === id); });
+        tabs.forEach(function (t) { t.classList.toggle('on', t.dataset.tab === id); });
+        observe(document.getElementById(id));
+        if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0 }); }
+      }
+
+      tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab, true); }); });
+      document.querySelectorAll('[data-go]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); show(a.dataset.go, true); });
+      });
+      document.querySelectorAll('[data-jump]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView(); });
+      });
+
+      document.querySelectorAll('.copy').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var text = b.parentNode.querySelector('code').innerText;
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+            b.textContent = 'Copied'; b.classList.add('ok');
+            setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1400);
+          }, function () { b.textContent = 'Press Ctrl+C'; });
+        });
+      });
+
+      show(location.hash.slice(1) || 'v25', false);
+    })();
+  </script>
+</body>
+
+</html>

@@ -9,6 +9,18 @@ Pipeline for the strip project: tabular data (CSV) -> strip images -> k-fold dat
 
 All commands are run inside the `ultralytics/` folder (`python` on Windows; `python3`, or `python` inside the venv, on Ubuntu).
 
+## Milestone 2.5 (current)
+
+Tag `v2.5`. The pipeline described below, the project page in `web_nise/index.html` (open it in a browser, no build step; tabs NISE 2.5 / NISEv2 / NISEv1) and the data-generation notes in `ultralytics/MANUAL.md` (Thai) make up this milestone.
+
+Included in 2.5:
+- Docker-based split + generation with `index/` and optional `preview/`
+- `train_v2.py` (resumable, manifest, status table with start / stop / interval) and PM2 session wrapper
+- `evaluate_v2.py` (test-set metrics, confusion matrix), `predict_v2.py`, `predict_watch_v2.py`
+- First full run: 12 datasets x {nopca, pca} x {algo 1, algo 2}, k=8, 5 folds each (48 groups, 240 folds)
+
+Known limitations: the `pca` mode cannot predict from raw CSV columns; Pillow must match the Docker image (12.2.0) for byte-identical test images; the V100 is not usable with the installed torch build.
+
 ## Layout
 
 | File | Purpose |

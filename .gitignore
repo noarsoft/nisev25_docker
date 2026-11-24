@@ -2,3 +2,8 @@
 *.pth
 __pycache__/
 .idea/
+
+# web_nise: design sample from another project and its unused assets
+web_nise/index 4.html
+web_nise/assetsx/screens/
+web_nise/assetsx/line-oa-qrcode.png

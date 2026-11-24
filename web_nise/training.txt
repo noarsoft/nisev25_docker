@@ -1,0 +1,64 @@
+(venv-yolo) iampong4@iampong4-Default-string:~/yolo8_strip_25/ultralytics$ python train_v2_pm2.py --session-status
+session 'default': done
+  started_at: 2026-11-23T02:37:48
+  finished_at: 2026-11-23T02:43:21
+  exit_code: 0
+  runs: 3
+  pid: 120834
+  child_pid: 120836
+  heartbeat: 2026-11-23T02:43:21
+  args:
+  log: /home/iampong4/yolo8_strip_25/ultralytics/sessions/default/train.log
+    | [amphibians_great_crested_newt_pca_algo2_k8] fold 0: skip, fold 1: skip, fold 2: skip, fold 3: skip, fold 4: skip
+    | summary: trained=1, skipped=239, stale=0, failed=0, missing=0
+    | === run 3 done (exit 0) 2026-11-23T02:43:21
+
+group                                 done failed other  mAP50-95  sec/epoch train min       start        stop  interval
+amphibians_brown_frogs_nopca_algo1_k8     5      0     0    0.6479       1.51      37.1 11-22 10:35 11-22 11:12     0h37m
+amphibians_brown_frogs_nopca_algo2_k8     5      0     0    0.6201       1.52      42.0 11-22 11:12 11-22 11:54     0h42m
+amphibians_brown_frogs_pca_algo1_k8      5      0     0    0.6014       1.52      41.7 11-22 11:54 11-22 12:36     0h41m
+amphibians_brown_frogs_pca_algo2_k8      5      0     0    0.5784       1.53      35.8 11-22 12:36 11-22 13:12     0h35m
+amphibians_common_newt_nopca_algo1_k8     5      0     0    0.7351       1.54      54.2 11-22 21:37 11-22 22:31     0h54m
+amphibians_common_newt_nopca_algo2_k8     5      0     0    0.6255       1.53      42.3 11-22 22:31 11-22 23:13     0h42m
+amphibians_common_newt_pca_algo1_k8      5      0     0    0.5828       1.54      45.2 11-22 23:13 11-22 23:59     0h45m
+amphibians_common_newt_pca_algo2_k8      5      0     0    0.5804       1.52      35.6 11-22 23:59 11-23 00:34     0h35m
+amphibians_common_toad_nopca_algo1_k8     5      0     0    0.6454       1.54      45.2 11-22 13:12 11-22 13:57     0h45m
+amphibians_common_toad_nopca_algo2_k8     5      0     0    0.6307       1.55      43.2 11-22 13:57 11-22 14:40     0h43m
+amphibians_common_toad_pca_algo1_k8      5      0     0    0.6246       1.52      58.8 11-22 14:40 11-22 15:39     0h58m
+amphibians_common_toad_pca_algo2_k8      5      0     0    0.6133       1.53      46.8 11-22 15:39 11-22 16:26     0h46m
+amphibians_fire_bellied_toad_nopca_algo1_k8     5      0     0    0.6213       1.55      43.0 11-22 16:26 11-22 17:09     0h42m
+amphibians_fire_bellied_toad_nopca_algo2_k8     5      0     0    0.6159       1.54      38.5 11-22 17:09 11-22 17:47     0h38m
+amphibians_fire_bellied_toad_pca_algo1_k8     5      0     0    0.5799       1.52      39.7 11-22 17:47 11-22 18:27     0h39m
+amphibians_fire_bellied_toad_pca_algo2_k8     5      0     0    0.5648       1.44      31.3 11-22 18:27 11-23 02:43     8h15m
+amphibians_great_crested_newt_nopca_algo1_k8     5      0     0    0.6592       1.29      39.0 11-23 00:34 11-23 01:13     0h39m
+amphibians_great_crested_newt_nopca_algo2_k8     5      0     0    0.6315       1.06      24.4 11-23 01:13 11-23 01:38     0h24m
+amphibians_great_crested_newt_pca_algo1_k8     5      0     0    0.5675       1.00      32.6 11-23 01:38 11-23 02:10     0h32m
+amphibians_great_crested_newt_pca_algo2_k8     5      0     0    0.5715       1.06      26.7 11-23 02:10 11-23 02:37     0h26m
+amphibians_green_frogs_nopca_algo1_k8     5      0     0    0.7239       1.51      37.1 11-22 07:39 11-22 08:17     0h37m
+amphibians_green_frogs_nopca_algo2_k8     5      0     0    0.7209       1.52      39.3 11-22 08:17 11-22 08:56     0h39m
+amphibians_green_frogs_pca_algo1_k8      5      0     0    0.7006       1.53      53.4 11-22 08:56 11-22 09:49     0h53m
+amphibians_green_frogs_pca_algo2_k8      5      0     0    0.6756       1.51      46.0 11-22 09:49 11-22 10:35     0h46m
+amphibians_tree_frog_nopca_algo1_k8      5      0     0    0.6567       1.56      53.9 11-22 18:53 11-22 19:47     0h53m
+amphibians_tree_frog_nopca_algo2_k8      5      0     0    0.5636       1.53      29.5 11-22 19:47 11-22 20:16     0h29m
+amphibians_tree_frog_pca_algo1_k8        5      0     0    0.5742       1.54      37.3 11-22 20:16 11-22 20:54     0h37m
+amphibians_tree_frog_pca_algo2_k8        5      0     0    0.6037       1.52      43.4 11-22 20:54 11-22 21:37     0h43m
+automobile_nopca_algo1_k8                5      0     0    0.8056       1.79      33.8 11-22 01:57 11-22 02:30     0h33m
+automobile_nopca_algo2_k8                5      0     0    0.7862       1.76      35.5 11-22 02:30 11-22 03:06     0h35m
+automobile_pca_algo1_k8                  5      0     0    0.5367       1.75      55.3 11-22 03:06 11-22 04:01     0h55m
+automobile_pca_algo2_k8                  5      0     0    0.4233       1.81      28.4 11-22 04:01 11-22 04:30     0h28m
+breast_cancer_nopca_algo1_k8             5      0     0    0.9831       1.68      41.0 11-21 22:42 11-21 23:23     0h40m
+breast_cancer_nopca_algo2_k8             5      0     0    0.9324       1.75      36.2 11-21 23:23 11-21 23:59     0h36m
+breast_cancer_pca_algo1_k8               5      0     0    0.9713       1.44      51.7 11-21 23:59 11-22 00:51     0h51m
+breast_cancer_pca_algo2_k8               5      0     0    0.9098       1.56      65.9 11-22 00:51 11-22 01:57     1h05m
+ionosphere_nopca_algo1_k8                5      0     0    0.9728       1.64      36.8 11-22 04:30 11-22 05:06     0h36m
+ionosphere_nopca_algo2_k8                5      0     0    0.9508       1.66      50.0 11-22 05:06 11-22 05:56     0h50m
+ionosphere_pca_algo1_k8                  5      0     0    0.7213       1.55      60.8 11-22 05:56 11-22 06:57     1h00m
+ionosphere_pca_algo2_k8                  5      0     0    0.7293       1.55      42.2 11-22 06:57 11-22 07:39     0h42m
+iris_nopca_algo1_k8                      5      0     0    0.9622       1.27      39.1 11-21 14:44 11-21 15:23     0h39m
+iris_nopca_algo2_k8                      5      0     0    0.9173       1.34      41.4 11-21 17:45 11-21 18:26     0h41m
+iris_pca_algo1_k8                        5      0     0    0.8721       1.36      47.2 11-21 18:26 11-21 19:13     0h47m
+iris_pca_algo2_k8                        5      0     0    0.7415       1.36      33.6 11-21 19:13 11-21 19:47     0h33m
+wine_nopca_algo1_k8                      5      0     0    0.9801       1.33      31.5 11-21 19:47 11-21 20:18     0h31m
+wine_nopca_algo2_k8                      5      0     0    0.9033       1.55      39.1 11-21 20:18 11-21 20:58     0h39m
+wine_pca_algo1_k8                        5      0     0    0.9219       1.54      57.9 11-21 20:58 11-21 21:55     0h57m
+wine_pca_algo2_k8                        5      0     0    0.8516       1.61      46.3 11-21 21:55 11-21 22:42     0h46m
