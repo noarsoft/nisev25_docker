@@ -9,15 +9,24 @@ Pipeline for the strip project: tabular data (CSV) -> strip images -> k-fold dat
 
 All commands are run inside the `ultralytics/` folder (`python` on Windows; `python3`, or `python` inside the venv, on Ubuntu).
 
-## Milestone 2.5 (current)
+## Latest: NISE 2.5, version 2026.1.1 (beta)
 
-Tag `v2.5`. The pipeline described below, the project page in `web_nise/index.html` (open it in a browser, no build step; tabs NISE 2.5 / NISEv2 / NISEv1) and the data-generation notes in `ultralytics/MANUAL.md` (Thai) make up this milestone.
+NISE 2.5 is the latest line. **Version 2026.1.1 is a beta that is still being tested**; it comes after the NISEv2 paper and is not part of it. Milestone tag `v2.5`. The pipeline described below, the project page in `web_nise/index.html` (open it in a browser, no build step; tabs NISE 2.5 / NISEv2 / NISEv1) and the data-generation notes in `ultralytics/MANUAL.md` (Thai) make up this milestone.
 
 Included in 2.5:
 - Docker-based split + generation with `index/` and optional `preview/`
 - `train_v2.py` (resumable, manifest, status table with start / stop / interval) and PM2 session wrapper
 - `evaluate_v2.py` (test-set metrics, confusion matrix), `predict_v2.py`, `predict_watch_v2.py`
 - First full run: 12 datasets x {nopca, pca} x {algo 1, algo 2}, k=8, 5 folds each (48 groups, 240 folds)
+
+New in 2026.1.1 (beta):
+- **Checkpoint chosen by class accuracy**: `train_v2.py` measures the class accuracy of the centered single-strip validation images every `cls_every` epochs (default 5) and keeps the best weights as `best_cls.pt` (+ `val_cls.csv` for a curve). `evaluate_v2.py` uses `best_cls.pt` automatically (`--ckpt auto`). The test set is never used to choose a checkpoint.
+- **Full centered validation**: `gen_folds.py gen --val_centered all` (default) writes one centered single-strip image for every validation row, like the test images. `--val_centered per_class` is the old behaviour (first 10 rows per class).
+- **Baselines**: `baseline_v2.py` / `evaluate_v2.py --baselines` run SVM, XGBoost, decision tree and kNN on the same folds (`pip install -r ultralytics/requirements-baseline.txt`).
+- **Repeated runs**: `summarize_runs.py` gives mean +/- std over seeds and folds.
+- **New training defaults** in `train_config.json`: `epochs 600`, `patience 0` (early stopping off), `cls_every 5`.
+
+Why: with the YOLO `best.pt` (picked by the fitness score, mostly mAP) Iris No-PCA A1 gave 76.0% in one run; the validation mAP swung between 0.97 and 0.04 within a few epochs, so the peak was not a model that classifies single strips. With `best_cls.pt` the same setup gave 91.0% +/- 1.4 (mean over 4 seeds x 5 folds). This is Iris only; other datasets, `pca` mode and algo 2 are not yet re-run with this setup, which is why it is a beta. The first full run above used the old defaults (`best.pt`).
 
 Known limitations: the `pca` mode cannot predict from raw CSV columns; Pillow must match the Docker image (12.2.0) for byte-identical test images; the V100 is not usable with the installed torch build.
 
@@ -35,7 +44,9 @@ Known limitations: the `pca` mode cannot predict from raw CSV columns; Pillow mu
 | `train_v2_pm2.py` + `ecosystem.config.js` | Long training runs under PM2 with session tracking |
 | `predict_v2.py` | Predict from a CSV, images, or the test set of a fold |
 | `predict_watch_v2.py` | Long-running predictor (model loaded once) |
-| `evaluate_v2.py` | Test-set evaluation over all folds: accuracy, balanced accuracy, macro-F1, confusion matrix |
+| `evaluate_v2.py` | Test-set evaluation over all folds: accuracy, balanced accuracy, macro-F1, confusion matrix (`--baselines`, `--ckpt`) |
+| `baseline_v2.py` | SVM / XGBoost / decision tree / kNN on the same folds |
+| `summarize_runs.py` | Mean +/- std over several seeds (output folders of `evaluate_v2.py`) and over folds |
 
 Anything that can be regenerated (`data/`, `out/`, `runs_strip/`, `*.pt`, ...) is not committed, see `.gitignore`. The exception is `out/split_backup.tar.gz`, kept so the exact same split can be reproduced.
 
@@ -43,6 +54,7 @@ Anything that can be regenerated (`data/`, `out/`, `runs_strip/`, `*.pt`, ...) i
 
 - Docker (for gen), Python 3
 - Training machine (Ubuntu): PM2 (`npm i -g pm2`) and a venv with `ultralytics`
+- Baselines (optional, inside the same venv): `pip install -r requirements-baseline.txt`
 - For evaluation / prediction use the same Pillow version as the Docker image (`pip install "pillow==12.2.0"`) so the images match the ones used for training
 
 ## Scenario 1: start from scratch (source machine)
@@ -78,6 +90,9 @@ python3 run_gen.py build
 python3 run_gen.py gen                            # algo 1,2 x nopca,pca x k as set in config.json
 ```
 
+- `gen` deletes the existing `repacking_k_*` of the selected sets before it writes. `gen_folds.py` is baked into the Docker image, so after a `git pull` run `python run_gen.py build` first (otherwise the old validation set is generated).
+- To keep the folds of an earlier run, import the old split (`transfer.py import`) instead of creating a new one with `run_gen.py all`, and keep `--gen-seed` the same.
+
 `gen` from the same split + same seed + same Pillow version gives byte-identical images.
 
 ## Scenario 2: training (Ubuntu)
@@ -97,7 +112,7 @@ Move the training sets out of Docker into `out/` (`--move` deletes them from the
 python transfer.py export --what sets --algos 1,2 --k_list 8 --move
 ```
 
-Normal training (settings are in `train_config.json`; command-line options override the file):
+Normal training (settings are in `train_config.json`: 600 epochs, early stopping off, `cls_every 5`; command-line options override the file):
 
 ```bash
 python train_v2.py --datasets iris,wine --modes nopca --algos 1,2 --k_list 8 --folds 0,1
@@ -107,20 +122,24 @@ python train_v2.py --only "iris_*"                 # only groups whose name matc
 python train_v2.py --status                        # status table (mAP, start / stop / interval)
 python train_v2.py --redo                          # train again even if finished
 python train_v2.py --clear                         # delete results + manifest of the selected groups
+python train_v2.py --cls-every 0                   # no best_cls.pt / val_cls.csv (only the YOLO best.pt)
+python train_v2.py --seed 1 --project-root runs_s1 # another seed in its own folder (see summarize_runs.py)
 ```
 
 - A fold that is `done` with unchanged settings is skipped; a running / failed / interrupted fold is trained again from epoch 1.
-- If you change the training settings, finished folds become STALE and need `--redo`.
+- If you change the training settings (epochs, patience, seed, ...), finished folds become STALE and need `--redo`; `cls_every` is not part of that check.
 - `--device`: on the current machine 0 = RTX 3090 (the V100 does not work with the installed torch).
+- Long runs without PM2: `nohup sh -c '<command>' > run.log 2>&1 &` (or tmux, detach with Ctrl+B then D, never Ctrl+C).
 
 Output per group, in `runs_strip/<group>/`:
 
 ```
-train_manifest.json      status of every fold, times, best_epoch, mAP, best.pt path, split_id
+train_manifest.json      status of every fold, times, best_epoch, best_cls_epoch, mAP, best.pt path, split_id
 train_config.used.json   the config that was actually used
 fold_0/ ... fold_4/
    epochs.csv            seconds per epoch
-   train/weights/best.pt, last.pt
+   val_cls.csv           class accuracy of the centered validation images every cls_every epochs
+   train/weights/best.pt, last.pt, best_cls.pt
    train/results.csv, results.png, confusion_matrix.png ...
 ```
 
@@ -156,11 +175,19 @@ python predict_v2.py --group iris_nopca_algo1_k8 --fold 0 --test     # one fold
 python evaluate_v2.py --group iris_nopca_algo1_k8                     # all folds of a group
 python evaluate_v2.py                                                 # every trained group
 python evaluate_v2.py --only "iris_*" --folds 0,1,2
+python evaluate_v2.py --baselines                                     # + SVM / XGBoost / decision tree / kNN on the same folds
+python evaluate_v2.py --ckpt best                                     # force the YOLO best.pt (default auto: best_cls.pt when the fold has it)
 ```
 
-Results: `predictions/eval_<group>.json` (includes the confusion matrix summed over the folds) and `predictions/eval_summary.csv`.
+Results: `predictions/eval_<group>.json` (includes the confusion matrix summed over the folds) and `predictions/eval_summary.csv` (the `ckpt` column says which weights were used). With `--baselines`, `predictions/compare_<dataset>_<mode>.csv` puts YOLO and the baselines side by side.
 
-- The mAP in the training status table is measured on the validation set that also picks best.pt, so it is optimistic. The real result is the evaluate (test) output.
+Several seeds: train each seed with its own `--seed` and `--project-root`, evaluate each with its own `--out-dir`, then
+
+```bash
+python summarize_runs.py predictions_s1 predictions_s2 predictions_s3 --out runs_summary.csv
+```
+
+- The mAP in the training status table is measured on the validation set (and the YOLO `best.pt` is picked by it), so it is optimistic and does not measure single-strip classification. The real result is the evaluate (test) output.
 - Read balanced accuracy / macro-F1 next to accuracy when classes are imbalanced (e.g. amphibians).
 - The predicted class is the class of the most confident box. `--conf` defaults to 0.001, so there is no decision threshold.
 
