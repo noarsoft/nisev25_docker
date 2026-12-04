@@ -307,8 +307,9 @@ def representatives(items, per_class):
     return picks
 
 
-def write_train_like(items, cell, k, seed, split_dir, preview=False):
+def write_train_like(items, cell, k, seed, split_dir, preview=False, centered_all=False):
     # items must already be in file-name order, like the old sorted(os.listdir(...))
+    # centered_all: one centered image (the shape of the test images) for EVERY row instead of PER_CLASS per class
     w = Writer(split_dir, preview)
     pack_pass(items, cell, w)
     for i in range(1, k):
@@ -319,6 +320,8 @@ def write_train_like(items, cell, k, seed, split_dir, preview=False):
     for cls, imgs in picks.items():
         for img, rid in imgs:
             w.save(img.resize((cell, cell)), f"{cls} 0.5 0.5 1 1", [rid], "single")
+    if centered_all:
+        picks = representatives(items, len(items))
     for cls, imgs in picks.items():
         for img, rid in imgs:
             w.save(*centered_canvas(img, cls, cell), [rid], "centered")
@@ -397,13 +400,15 @@ def cmd_gen(args):
                             if p == "test":
                                 n = write_test(items, cell, fdst / SPLIT_DIRS[p], args.preview)
                             else:
-                                n = write_train_like(items, cell, k, args.seed, fdst / SPLIT_DIRS[p], args.preview)
+                                n = write_train_like(items, cell, k, args.seed, fdst / SPLIT_DIRS[p], args.preview,
+                                                     centered_all=(p == "val" and args.val_centered == "all"))
                             counts[str(i)][SPLIT_DIRS[p]] = {"images": n, "cell": cell}
                         with open(fdst / "dataset.yaml", "w", encoding="utf-8") as f:
                             f.write(f"train: training\nval: validation\ntest: test\n{yaml_tail}")
                     manifest["k_runs"][str(k)] = {
                         "k": k, "seed": args.seed, "cell": args.cell, "canvas": CANVAS, "gap": GAP,
-                        "per_class_singles": PER_CLASS, "jpeg_roundtrip": not args.no_jpeg_roundtrip,
+                        "per_class_singles": PER_CLASS, "val_centered": args.val_centered,
+                        "jpeg_roundtrip": not args.no_jpeg_roundtrip,
                         "counts": counts,
                     }
                     print(f"[{ds}/{mode}/algo{algo}] k={k} written to {kdir}")
@@ -432,6 +437,9 @@ def main():
     gp.add_argument("--k_list", default="0")
     gp.add_argument("--cell", default="auto")
     gp.add_argument("--seed", type=int, default=0, help="base seed of the repack shuffles (seed + i)")
+    gp.add_argument("--val_centered", choices=["all", "per_class"], default="all",
+                    help="validation: a centered single-strip image (the shape of the test images) for every row (all, default) "
+                         "or only the first %d rows of each class (per_class, the old behaviour); training is not affected" % PER_CLASS)
     gp.add_argument("--no_jpeg_roundtrip", action="store_true",
                     help="skip the JPEG encode/decode of each tile (old pipeline saved every strip as .jpg)")
     gp.add_argument("--preview", action="store_true",

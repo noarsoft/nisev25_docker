@@ -12,6 +12,8 @@
 # Any value of the config can be overridden on the command line (command line wins):
 #   --datasets iris,wine  --modes nopca  --algos 1,2  --k_list 8  --folds 0,1
 #   --weights yolov8m.pt  --epochs 300  --imgsz 640  --batch 32  --workers 4  --device 1  --seed 7  --patience 50
+#   --cls-every 5   every 5 epochs: class accuracy on the centered validation images -> fold_<f>/val_cls.csv and weights/best_cls.pt
+#                   (the checkpoint picked on validation for evaluate_v2.py --ckpt best_cls; not part of the settings fingerprint)
 #   --extra fliplr=0.0 mosaic=0      (more ultralytics arguments; key=value, or one json object)  --data-root out  --project-root runs_strip
 # The merged (effective) config is saved as train_config.used.json next to the manifest.
 #
@@ -40,7 +42,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_CONFIG = HERE / "train_config.json"
 MANIFEST = "train_manifest.json"
-NOT_IN_FINGERPRINT = ("device", "workers")  # change speed, not what is trained
+NOT_IN_FINGERPRINT = ("device", "workers", "cls_every")  # change speed / extra logging, not what is trained
 
 
 def now():
@@ -143,6 +145,57 @@ def gpu_name(device):
     return None
 
 
+def centered_val_items(val_dir):
+    """[(image path, class id)] of the single-strip images in the middle of the canvas (kind 'centered'), like the test images:
+    one box, centre (0.5, 0.5), smaller than the whole image (the full-image 'single' ones have w = 1)"""
+    out = []
+    for lbl in sorted((val_dir / "labels").glob("*.txt")):
+        rows = [ln.split() for ln in lbl.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if len(rows) == 1 and abs(float(rows[0][1]) - 0.5) < 1e-3 and abs(float(rows[0][2]) - 0.5) < 1e-3 and float(rows[0][3]) < 0.99:
+            out.append((val_dir / "images" / (lbl.stem + ".jpg"), int(rows[0][0])))
+    return out
+
+
+def make_cls_callback(items, every, fold_dir, t_state):
+    """every <every> epochs: class accuracy on the centered validation images with the weights just saved (last.pt);
+    the best one (a tie keeps the later epoch) is copied to weights/best_cls.pt. The test set is never used.
+    Writes fold_<f>/val_cls.csv (epoch, correct, n, accuracy, val mAP50-95) for plotting."""
+    csv_path = fold_dir / "val_cls.csv"
+
+    def on_cls_epoch_end(trainer):
+        epoch = trainer.epoch + 1
+        if epoch % every and epoch != trainer.epochs and not trainer.stop:
+            return
+        if t_state.get("last_epoch") == epoch:  # the callback fires again for the final validation of best.pt
+            return
+        t_state["last_epoch"] = epoch
+        from ultralytics import YOLO
+        n_classes = int(trainer.data["nc"])
+        model = YOLO(str(trainer.last))
+        correct = 0
+        for (_, truth), r in zip(items, model.predict([str(p) for p, _ in items], imgsz=trainer.args.imgsz, conf=0.001,
+                                                      device=trainer.args.device, verbose=False)):
+            scores = [0.0] * n_classes
+            if r.boxes is not None and len(r.boxes):
+                for c, p in zip(r.boxes.cls.tolist(), r.boxes.conf.tolist()):
+                    if int(c) < n_classes:
+                        scores[int(c)] = max(scores[int(c)], float(p))
+            correct += int(max(scores) > 0 and scores.index(max(scores)) == truth)
+        del model
+        acc = correct / len(items)
+        new = not csv_path.exists()
+        with open(csv_path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["epoch", "correct", "n", "accuracy", "val_mAP50-95"])
+            w.writerow([epoch, correct, len(items), round(acc, 4), round(float((trainer.metrics or {}).get("metrics/mAP50-95(B)", float("nan"))), 4)])
+        if acc >= t_state.get("best_acc", -1.0):
+            t_state.update(best_acc=acc, best_epoch=epoch, best_correct=correct)
+            shutil.copyfile(trainer.last, Path(trainer.wdir) / "best_cls.pt")
+
+    return on_cls_epoch_end
+
+
 def make_trainer(overrides):
     from ultralytics.models.yolo.detect import DetectionTrainer
     return DetectionTrainer(overrides=overrides)
@@ -209,6 +262,14 @@ def run_fold(group, fold, train_cfg, gdir, fp, manifest):
     try:
         trainer = make_trainer(overrides)
         trainer.add_callback("on_fit_epoch_end", on_epoch_end)
+        cls_state = {}
+        every = int(train_cfg.get("cls_every") or 0)
+        if every > 0:
+            items = centered_val_items(group["base_dir"] / str(fold) / "validation")
+            if items:
+                trainer.add_callback("on_fit_epoch_end", make_cls_callback(items, every, fold_dir, cls_state))
+            else:
+                print(f"[{group['group']}] fold {fold}: no centered validation image found, --cls-every ignored")
         trainer.train()
         metrics = {k: float(v) for k, v in (getattr(trainer, "metrics", None) or {}).items() if str(k).startswith("metrics/")}
         stopper = getattr(trainer, "stopper", None)
@@ -218,6 +279,8 @@ def run_fold(group, fold, train_cfg, gdir, fp, manifest):
             sec_per_epoch=round(sum(epoch_secs) / len(epoch_secs), 3) if epoch_secs else None,
             metrics=metrics, best_pt=str(Path(trainer.best).relative_to(gdir)) if getattr(trainer, "best", None) else None,
         )
+        if cls_state:
+            entry.update(best_cls_epoch=cls_state["best_epoch"], best_cls_val_acc=round(cls_state["best_acc"], 4))
     except KeyboardInterrupt:
         entry.update(status="interrupted", finished_at=now(), elapsed_sec=round(time.time() - t0, 2))
         save_manifest(gdir, manifest)
@@ -300,7 +363,7 @@ def apply_overrides(cfg, a):
         sel["k_list"] = csv_list(a.k_list, int)
     if a.folds is not None:
         sel["folds"] = csv_list(a.folds, int)
-    for key in ("weights", "epochs", "imgsz", "batch", "workers", "device", "seed", "patience"):
+    for key in ("weights", "epochs", "imgsz", "batch", "workers", "device", "seed", "patience", "cls_every"):
         val = getattr(a, key)
         if val is not None:
             train[key] = val
@@ -376,6 +439,9 @@ def main():
     o.add_argument("--device", default=None)
     o.add_argument("--seed", type=int, default=None)
     o.add_argument("--patience", type=int, default=None)
+    o.add_argument("--cls-every", dest="cls_every", type=int, default=None,
+                   help="every N epochs measure the class accuracy on the centered validation images and keep the best "
+                        "weights as weights/best_cls.pt (+ fold_<f>/val_cls.csv); 0 = off")
     o.add_argument("--extra", nargs="+", default=None, metavar="KEY=VALUE",
                    help="more ultralytics arguments, merged into train.extra, e.g. --extra fliplr=0.0 mosaic=0 (or one json object)")
     a = ap.parse_args()

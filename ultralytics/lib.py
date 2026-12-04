@@ -108,9 +108,9 @@ def remove_and_create_folder(list_folder):
         os.makedirs(folder1)
 
 def csv_to_pca_csv(project_directory, csv, label_column):
-    # Load the CSV file
+    #Load the CSV file
     df = pd.read_csv(csv)
-    # Separating out the features and the label
+    #Separating out the features and the label
     X = df.drop(columns=[label_column])
     y = df[label_column]
 
@@ -322,7 +322,7 @@ def load_k_float_encoder_ionosphere(project_directory):
         # บันทึกไฟล์ CSV ที่คลีนแล้ว
         df.to_csv(clean_csv, index=False)
 
-    # 🌟 2. โหลดข้อมูลจากโฟลเดอร์แบบ Dynamic ที่เราเพิ่งทำระบบไว้
+    #2. โหลดข้อมูลจากโฟลเดอร์แบบ Dynamic ที่เราเพิ่งทำระบบไว้
     label_name = "class_label"
     result = load_k_float_encoder_to_csv(project_directory, clean_csv, dataset_name="ionosphere")
     

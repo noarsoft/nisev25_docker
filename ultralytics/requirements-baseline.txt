@@ -1,0 +1,6 @@
+# baseline_v2.py (SVM / XGBoost / decision tree / kNN) and evaluate_v2.py --baselines: install in the training venv
+#   pip install -r requirements-baseline.txt
+# Not in requirements-gen.txt on purpose: that file builds the Docker image of the generator, which does not use these libraries.
+numpy==2.2.6
+scikit-learn==1.7.2
+xgboost==3.2.0

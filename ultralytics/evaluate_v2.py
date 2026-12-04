@@ -4,7 +4,9 @@
 #   python evaluate_v2.py --group iris_nopca_algo1_k8             all trained folds of one group
 #   python evaluate_v2.py                                         every group that has a train_manifest.json under project_root
 #   python evaluate_v2.py --only "iris_*" --folds 0,1,2           a subset (glob on the group name / list of folds)
+#   python evaluate_v2.py --ckpt best_cls                         weights picked by the class accuracy on validation (train_v2.py --cls-every 5); also: last
 #   python evaluate_v2.py --device 0 --conf 0.001
+#   python evaluate_v2.py --baselines                             also SVM / XGBoost / decision tree / kNN on the same folds, with a comparison (baseline_v2.py)
 #
 # Per fold: accuracy, balanced accuracy (mean recall per class), macro F1 and the number of test images with no detection
 # (counted as wrong). Per group: mean and standard deviation over the folds, accuracy pooled over all test images,
@@ -67,6 +69,10 @@ def evaluate_fold(a, group, fold, YOLO):
     if not any(t is not None and t >= 0 for _, _, t, _ in items):
         sys.exit(f"no usable true-class column in {csv_path} (label column: {ctx.label_col})")
     weights = pv.resolve_weights(ctx)
+    if a.ckpt != "best":
+        weights = ctx.gdir / f"fold_{fold}" / "train" / "weights" / f"{a.ckpt}.pt"
+        if not weights.is_file():
+            sys.exit(f"{weights} not found (best_cls.pt needs: python train_v2.py --cls-every 5)")
     model = YOLO(str(weights))
     kw = {"imgsz": ctx.canvas, "conf": a.conf, "verbose": False}
     if a.device is not None:
@@ -88,9 +94,14 @@ def main():
     ap.add_argument("--group", default=None, help="one group; default: every group with a manifest (see --only)")
     ap.add_argument("--only", default=None, help="glob on the group name")
     ap.add_argument("--folds", default=None, help="comma-separated; default: every fold that is done")
+    ap.add_argument("--ckpt", choices=["best", "last", "best_cls"], default="best",
+                    help="which weights of each fold: best (ultralytics fitness), last, or best_cls (best class accuracy on the "
+                         "centered validation images, train_v2.py --cls-every N)")
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--device", default=None)
     ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--baselines", action="store_true",
+                    help="after the YOLO evaluation also run SVM, XGBoost, decision tree and kNN (baseline_v2.py) on the same folds of the evaluated datasets")
     ap.add_argument("--out-dir", default=str(HERE / "predictions"))
     ap.add_argument("--config", default=str(train_v2.DEFAULT_CONFIG))
     ap.add_argument("--data-root", dest="data_root", default=None)
@@ -112,6 +123,7 @@ def main():
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     rows_out, problems = [], 0
+    pairs = []  # (dataset, mode) of every evaluated group, for --baselines
 
     for group in groups:
         tm = pv.load_json(project_root / group / train_v2.MANIFEST)
@@ -144,7 +156,7 @@ def main():
         print(f"  {'fold':>4} {'n':>5} {'accuracy':>9} {'balanced':>9} {'macro F1':>9} {'no det.':>8}")
         for m in per_fold:
             print(f"  {m['fold']:>4} {m['n']:>5} {m['accuracy']:>9.4f} {m['balanced_accuracy']:>9.4f} {m['macro_f1']:>9.4f} {m['no_detection']:>8}")
-        summary = {"group": group, "folds": [m["fold"] for m in per_fold], "per_fold": per_fold, "labels": labels}
+        summary = {"group": group, "ckpt": a.ckpt, "folds": [m["fold"] for m in per_fold], "per_fold": per_fold, "labels": labels}
         for key in ("accuracy", "balanced_accuracy", "macro_f1"):
             mu, sd = mean_std([m[key] for m in per_fold])
             summary[key] = {"mean": mu, "std": sd}
@@ -162,6 +174,8 @@ def main():
             print("  " + f"{c:<{w0}}" + "".join(f"{total[i, j]:>9}" for j in range(len(labels) + 1)))
         with open(out_dir / f"eval_{group}.json", "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2, ensure_ascii=False)
+        if (tm["dataset"], tm["mode"]) not in pairs:
+            pairs.append((tm["dataset"], tm["mode"]))
 
     if rows_out:
         cols = ["group", "fold", "n", "correct", "accuracy", "balanced_accuracy", "macro_f1", "no_detection"]
@@ -170,6 +184,9 @@ def main():
             w.writeheader()
             w.writerows({c: r[c] for c in cols} for r in rows_out)
         print(f"\nwritten: {out_dir / 'eval_summary.csv'} and eval_<group>.json")
+    if a.baselines and pairs:
+        import baseline_v2  # imported here: it imports fold_metrics from this file
+        baseline_v2.run(pairs, train_v2.resolve(a.data_root or cfg["data_root"]), want, baseline_v2.MODELS, 42, True, out_dir)
     sys.exit(1 if problems else 0)
 
 

@@ -7,3 +7,6 @@ __pycache__/
 web_nise/index 4.html
 web_nise/assetsx/screens/
 web_nise/assetsx/line-oa-qrcode.png
+
+# web_nise: not part of this repo
+web_nise/

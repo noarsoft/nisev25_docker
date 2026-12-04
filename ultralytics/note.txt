@@ -1,4 +1,8 @@
 Docker, pm2 need to be install
+requirements-gen.txt
+pip install -r requirements-baseline.txt
+
+
 
 --scenario 1: เริ่มใหม่ทั้งหมด (Windows หรือ Ubuntu เครื่องต้นทาง)--
 python run_gen.py all                      # init data + build (ถ้ายังไม่มี image) + split + gen
@@ -98,6 +102,8 @@ python evaluate_v2.py --group iris_nopca_algo1_k8      # ทุก fold ที�
 python evaluate_v2.py                                  # ทุกกลุ่มที่มี train_manifest.json
 python evaluate_v2.py --only "iris_*" --folds 0,1,2    # เลือกบางส่วน
 
+python evaluate_v2.py --baselines
+
 
 
 --scenario 4: real-use case (Ubuntu)--
@@ -116,3 +122,14 @@ python predict_watch_v2.py --group iris_nopca_algo1_k8 --fold 0      # เริ
 
 ใส่ไฟล์ CSV (คอลัมน์ feature เหมือน predict_v2.py --input) หรือรูป .jpg/.png สำเร็จรูปลงที่ watch/inbox/
 ผลอยู่ที่ watch/outbox/<ชื่อไฟล์>.result.json (คลาสสูงสุด, confidence, คะแนนทุกคลาส, เวลาที่ใช้) ถ้าผิดพลาดได้ <ชื่อ>.error.json
+
+
+
+
+
+
+
+# export to web
+cd ultralytics
+python export_split_lshs.py                                  # ทุก dataset -> out/web_export/
+python export_split_lshs.py --datasets iris --modes nopca    # เฉพาะบางส่วน
