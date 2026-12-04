@@ -103,6 +103,11 @@ python evaluate_v2.py                                  # ทุกกลุ่�
 python evaluate_v2.py --only "iris_*" --folds 0,1,2    # เลือกบางส่วน
 
 python evaluate_v2.py --baselines
+python evaluate_v2.py --ckpt best                      # บังคับใช้ best.pt ของ ultralytics (ค่าเริ่มต้น auto = best_cls.pt ถ้า fold นั้นมี ไม่งั้น best.pt)
+
+# default ใน train_config.json: epochs 600, patience 0 (ปิด early stop), cls_every 5 (เก็บ best_cls.pt จาก val centered)
+# หลาย seed: train แยก --project-root/--seed แล้วรวมผล
+python summarize_runs.py predictions_s1 predictions_s2 predictions_s3 --out runs_summary.csv    # mean +/- std ข้าม seed และ fold
 
 
 

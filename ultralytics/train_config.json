@@ -27,7 +27,8 @@
     "workers": 1,
     "device": "0",
     "seed": 42,
-    "patience": 100,
+    "patience": 0,
+    "cls_every": 5,
     "extra": {}
   }
 }

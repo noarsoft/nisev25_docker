@@ -4,7 +4,8 @@
 #   python evaluate_v2.py --group iris_nopca_algo1_k8             all trained folds of one group
 #   python evaluate_v2.py                                         every group that has a train_manifest.json under project_root
 #   python evaluate_v2.py --only "iris_*" --folds 0,1,2           a subset (glob on the group name / list of folds)
-#   python evaluate_v2.py --ckpt best_cls                         weights picked by the class accuracy on validation (train_v2.py --cls-every 5); also: last
+#   python evaluate_v2.py --ckpt best                             force the ultralytics best.pt (default auto: best_cls.pt of a fold when it exists, else best.pt;
+#                                                                 best_cls = picked by the class accuracy on validation, train_v2.py --cls-every 5); also: last
 #   python evaluate_v2.py --device 0 --conf 0.001
 #   python evaluate_v2.py --baselines                             also SVM / XGBoost / decision tree / kNN on the same folds, with a comparison (baseline_v2.py)
 #
@@ -68,11 +69,13 @@ def evaluate_fold(a, group, fold, YOLO):
     items, _ = pv.rows_to_items(ctx, pv.read_csv(csv_path), "test", ctx.label_col, True, str(csv_path))
     if not any(t is not None and t >= 0 for _, _, t, _ in items):
         sys.exit(f"no usable true-class column in {csv_path} (label column: {ctx.label_col})")
-    weights = pv.resolve_weights(ctx)
-    if a.ckpt != "best":
-        weights = ctx.gdir / f"fold_{fold}" / "train" / "weights" / f"{a.ckpt}.pt"
-        if not weights.is_file():
-            sys.exit(f"{weights} not found (best_cls.pt needs: python train_v2.py --cls-every 5)")
+    wdir = ctx.gdir / f"fold_{fold}" / "train" / "weights"
+    used = a.ckpt
+    if used == "auto":  # best_cls.pt when the fold was trained with --cls-every, else the ultralytics best.pt
+        used = "best_cls" if (wdir / "best_cls.pt").is_file() else "best"
+    weights = pv.resolve_weights(ctx) if used == "best" else wdir / f"{used}.pt"
+    if not weights.is_file():
+        sys.exit(f"{weights} not found (best_cls.pt needs: python train_v2.py --cls-every 5)")
     model = YOLO(str(weights))
     kw = {"imgsz": ctx.canvas, "conf": a.conf, "verbose": False}
     if a.device is not None:
@@ -86,7 +89,7 @@ def evaluate_fold(a, group, fold, YOLO):
                 continue
             sc = pv.class_scores(r, k)
             cm[truth, int(np.argmax(sc)) if max(sc) > 0 else k] += 1
-    return ctx.labels, cm, str(weights)
+    return ctx.labels, cm, used
 
 
 def main():
@@ -94,9 +97,9 @@ def main():
     ap.add_argument("--group", default=None, help="one group; default: every group with a manifest (see --only)")
     ap.add_argument("--only", default=None, help="glob on the group name")
     ap.add_argument("--folds", default=None, help="comma-separated; default: every fold that is done")
-    ap.add_argument("--ckpt", choices=["best", "last", "best_cls"], default="best",
-                    help="which weights of each fold: best (ultralytics fitness), last, or best_cls (best class accuracy on the "
-                         "centered validation images, train_v2.py --cls-every N)")
+    ap.add_argument("--ckpt", choices=["auto", "best", "last", "best_cls"], default="auto",
+                    help="which weights of each fold: auto (default: best_cls when the fold has it, else best), best (ultralytics "
+                         "fitness), last, or best_cls (best class accuracy on the centered validation images, train_v2.py --cls-every N)")
     ap.add_argument("--conf", type=float, default=0.001)
     ap.add_argument("--device", default=None)
     ap.add_argument("--batch", type=int, default=32)
@@ -140,23 +143,24 @@ def main():
         per_fold, total, labels = [], None, None
         for f in folds:
             try:
-                labels, cm, weights = evaluate_fold(a, group, f, YOLO)
+                labels, cm, used = evaluate_fold(a, group, f, YOLO)
             except SystemExit as e:  # a missing file of one fold must not stop the others
                 print(f"  fold {f}: skipped: {e.code}")
                 problems += 1
                 continue
             m = fold_metrics(cm)
             m["fold"] = f
+            m["ckpt"] = used
             per_fold.append(m)
             total = cm if total is None else total + cm
             rows_out.append({"group": group, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}})
         if not per_fold:
             continue
 
-        print(f"  {'fold':>4} {'n':>5} {'accuracy':>9} {'balanced':>9} {'macro F1':>9} {'no det.':>8}")
+        print(f"  {'fold':>4} {'n':>5} {'accuracy':>9} {'balanced':>9} {'macro F1':>9} {'no det.':>8}  weights")
         for m in per_fold:
-            print(f"  {m['fold']:>4} {m['n']:>5} {m['accuracy']:>9.4f} {m['balanced_accuracy']:>9.4f} {m['macro_f1']:>9.4f} {m['no_detection']:>8}")
-        summary = {"group": group, "ckpt": a.ckpt, "folds": [m["fold"] for m in per_fold], "per_fold": per_fold, "labels": labels}
+            print(f"  {m['fold']:>4} {m['n']:>5} {m['accuracy']:>9.4f} {m['balanced_accuracy']:>9.4f} {m['macro_f1']:>9.4f} {m['no_detection']:>8}  {m['ckpt']}")
+        summary = {"group": group, "ckpt": sorted({m["ckpt"] for m in per_fold}), "folds": [m["fold"] for m in per_fold], "per_fold": per_fold, "labels": labels}
         for key in ("accuracy", "balanced_accuracy", "macro_f1"):
             mu, sd = mean_std([m[key] for m in per_fold])
             summary[key] = {"mean": mu, "std": sd}
@@ -178,7 +182,7 @@ def main():
             pairs.append((tm["dataset"], tm["mode"]))
 
     if rows_out:
-        cols = ["group", "fold", "n", "correct", "accuracy", "balanced_accuracy", "macro_f1", "no_detection"]
+        cols = ["group", "fold", "n", "correct", "accuracy", "balanced_accuracy", "macro_f1", "no_detection", "ckpt"]
         with open(out_dir / "eval_summary.csv", "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=cols)
             w.writeheader()
