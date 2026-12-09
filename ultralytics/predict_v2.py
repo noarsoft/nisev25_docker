@@ -224,8 +224,14 @@ def load_context(group, fold, config=None, data_root=None, project_root=None, we
     return c
 
 
-def resolve_weights(c):
-    return c.weights or best_pt(c.gdir, c.entry, c.fold)
+def resolve_weights(c, prefer_cls=False):
+    """--weights, else best_cls.pt of the fold when prefer_cls and it exists (train_v2.py --cls-every), else the ultralytics best.pt"""
+    if c.weights:
+        return c.weights
+    cls_pt = c.gdir / f"fold_{c.fold}" / "train" / "weights" / "best_cls.pt"
+    if prefer_cls and cls_pt.is_file():
+        return cls_pt
+    return best_pt(c.gdir, c.entry, c.fold)
 
 
 def rows_to_items(c, rows, source, label_col=None, test=False, where="csv"):
@@ -308,7 +314,7 @@ def main():
         return
 
     from ultralytics import YOLO
-    weights = resolve_weights(ctx)
+    weights = resolve_weights(ctx, prefer_cls=True)
     model = YOLO(str(weights))
     names = model.names
     if len(names) != len(labels):

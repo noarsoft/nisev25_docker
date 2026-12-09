@@ -109,7 +109,7 @@ def main():
     t0 = time.time()
     ctx = pv.load_context(a.group, a.fold, a.config, a.data_root, a.project_root, a.weights)
     label_col = a.label_col or ctx.label_col
-    weights = pv.resolve_weights(ctx)
+    weights = pv.resolve_weights(ctx, prefer_cls=True)
     from ultralytics import YOLO
     model = YOLO(str(weights))
     kw = {"imgsz": ctx.canvas, "conf": a.conf, "verbose": False}
